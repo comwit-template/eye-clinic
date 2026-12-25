@@ -2,18 +2,60 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 니어앤파 테마. 불 켜진 흰 검사판과 검은 테두리. 빨강과 초록은 고른 시각을 알리는 작은 표시(Duo)에만 쓴다.
+   아래 색을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #ffffff; /* 불 켜진 판 */
+  --canvas-raised: #ffffff;
+  --canvas-overlay: #ffffff;
+  --surface-subtle: #f0f2f1;
+  --fill: #e6e9e8;
+  --fill-strong: #d6dbd9;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #0c0d0d; /* 검사판의 인쇄와 테두리 */
+  --ink-soft: #363a39;
+  --ink-muted: #565c5a;
+  --ink-subtle: #666c6a;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #dadedd;
+  --line-strong: #8b9290;
+
+  --brand: #0c0d0d;
+  --brand-foreground: #ffffff;
+  --brand-strong: #2f3332;
+  --brand-ink: #0c0d0d;
+  --brand-surface: #eef1f0;
+
+  --case: #0c0d0d; /* 판을 두른 테두리 */
+  --edge: #e9eeec; /* 판의 가장자리. 빛이 조금 덜 닿는다. */
+  --duo-red: #d3202b; /* 적록 검사의 두 색 */
+  --duo-green: #12803c;
+
+  --display-font: var(--font-sans);
+  --text-scale: 1.06;
+  /* 모서리는 어디나 2px. 배율이 모든 둥글기에 곱해진다. */
+  --radius: 8px;
+  --card-radius: 8px;
+  --sheet-radius: 8px;
+  --radius-scale: 0.25;
+  --pill-radius: 2px;
+}
+
+@theme inline {
+  /* 한글은 프리텐다드, 영어 이름과 숫자는 읽기 쉽게 만든 글씨 렉센드 */
+  --font-name: "Lexend Variable", var(--font-sans);
+  --color-case: var(--case);
+  --color-edge: var(--edge);
+  --color-duo-red: var(--duo-red);
+  --color-duo-green: var(--duo-green);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +65,14 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

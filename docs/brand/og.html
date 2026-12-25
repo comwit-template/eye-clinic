@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 글자를 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. 사진 없이 글자로만 만든다. -->
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/lexend/index.css" />
+<style>
+  @font-face {
+    font-family: Pretendard;
+    src: url("../../src/app/fonts/PretendardVariable.woff2");
+    font-weight: 45 920;
+  }
+  body {
+    box-sizing: border-box;
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    border: 14px solid #0c0d0d;
+    background: radial-gradient(ellipse 75% 70% at 50% 45%, #fff 55%, #e9eeec 100%);
+    color: #0c0d0d;
+    font-family: Pretendard, sans-serif;
+    text-align: center;
+  }
+  .eye {
+    position: relative;
+    height: 236px;
+    margin: 34px 60px 26px;
+    filter: blur(2.4px);
+  }
+  .eye i {
+    position: absolute;
+    background: #0c0d0d;
+  }
+  p {
+    margin: 0 -0.3em 0 0;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.3em;
+  }
+  b {
+    display: block;
+    margin-top: 22px;
+    font: 600 44px/1 "Lexend Variable";
+    letter-spacing: -0.01em;
+  }
+</style>
+<div class="eye">
+  <i style="left: 8%; top: 0; width: 39px; height: 31%"></i>
+  <i style="left: 8%; right: 8%; top: calc(31% - 39px); height: 39px"></i>
+  <i style="left: 0; right: 0; top: 40.5%; height: 39px"></i>
+  <i style="left: calc(50% - 19px); top: 50%; width: 39px; height: 24%"></i>
+  <i style="left: 8%; bottom: 0; width: 39px; height: 31%"></i>
+  <i style="left: 8%; right: 8%; bottom: 0; height: 39px"></i>
+</div>
+<p style="font-size: 88px; filter: blur(0.9px)">가까이 멀리</p>
+<p style="margin-top: 12px; font-size: 50px">니어앤파안과</p>
+<b>Near <span style="font-size: 0.78em">&amp;</span> <span style="font-size: 0.6em">Far</span></b>

@@ -12,6 +12,112 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample eye clinic (안과), database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every doctor, treatment, time, place, phone number and booking on
+  screen is a sample. Photos are AI-made (`docs/images.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-clinic`, booking requests stay in
+  the visitor's browser, and the admin shows only how to open it.
+- Until then, change content in `src/lib/sample-clinic/items.ts` and photos in `public/clinic/`.
+  The shape and limits of all content live in `src/lib/clinic/schema.ts`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or photo storage yet, and give this message to
+  copy and fill in:
+
+  > 이 사이트를 우리 안과에 맞게 바꿔 줘.
+  >
+  > 안과 이름:
+  > 보는 진료와 걸리는 시간:
+  > 하는 검사와 순서:
+  > 의료진 이름과 자격:
+  > 진료 시간과 쉬는 날:
+  > 비급여 비용과 의료광고 심의번호(있으면):
+  > 전화번호와 주소:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 진료를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-clinic` skill: check what was given,
+  ask for the blanks once, fit the site to the clinic, connect both resources, copy it with
+  `pnpm seed:clinic`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to take real bookings or edit doctors and
+  treatments in the admin mean the same skill from its connect step, with the sample as it is.
+
+### Booking rules to keep
+
+- Days are Korean calendar strings (`'2026-12-24'`) and times are minutes from midnight
+  (`630` is 10:30). Use `src/lib/booking/day.ts` and `time.ts`; never build one from a local
+  `Date`, and never use a native date or time input.
+- `src/lib/booking/time-rules.ts` decides open hours, the break, closed days, each doctor's
+  hours, length, clean-up time and notice for the screen, the sample and the server alike.
+  Change a rule there, once. The server never trusts a time or length sent by the browser.
+- `nextVisits()` puts the three nearest days for the first treatment in the list on the home
+  screen. Keep the treatment for first-time visitors first in `treatments`.
+- `visitDays()` in `src/lib/clinic/visit.ts` is the only place that decides what a day says.
+  마감 and 휴진 are about the whole clinic; a day that only the chosen
+  treatment or doctor cannot take says 자리 없음. Do not compute a day state in a screen.
+- A booking or a block is saved in one batch with its rows in `resource_slots` (one row per
+  10 minutes), whose primary key (resource, slot) stops double booking. Never check first and
+  insert later, and never write one without the other. Cancelling removes the slots.
+- `bookings.ends_at` includes the clean-up time. The length the visitor sees is in `lines`.
+- The tables are not clinic-only: a resource is a person, a room or a seat, and `unit` is
+  `night` or `time`. Clinic-only content belongs in `resources.content` or `site_settings`.
+- Public calendar responses never contain a name, a treatment or a block reason. Visitors read
+  a booking only with its code and phone number. Only `requireAdmin()` APIs read the rest.
+
+### The lit chart (first screen)
+
+- The first screen is a lit eye chart made of real text links, no photo. `chart.rows` in the clinic content holds the
+  rows under the big 눈: a label (up to nine letters) and what it opens (a treatment id, `focus`, `today` or `exams`).
+  Order is size: rows get smaller downwards. The big 눈 always opens `/treatments`.
+- Blur is decoration. It is set in `em`, so a small row blurs less, and every row must stay readable while blurred.
+  Never go under 20px for a row, never raise `--soft` in `chart.module.css`, and keep `또렷하게 보기`
+  on the first screen. With reduced motion, more contrast or forced colors nothing is blurred.
+- Rows are in normal flow. Do not give the board a fixed height: with large text it grows downwards.
+- Red and green (`Duo`) mark a chosen time only.
+
+### Where it is blurry (어디가 흐린지 고르기)
+
+- Visitors pick 책 (30cm), 모니터 (60cm) or 간판 (across the street), then when it happens and what they wear.
+  This is sensitive health information. Before the request it lives only in `src/services/app/state/sight` (this
+  window's memory). Never put it in the address, browser storage, logs, analytics, error messages, or any SMS, mail
+  or chat notification you add.
+- The whole step can be skipped. Never make it required, never measure eyesight on the screen, never guess an illness
+  from it, never score it, and never add a self-test or a free text field. Words are everyday words, not diagnoses.
+- Only offered words are accepted: `readSight()` checks them for the sample and the server alike.
+- Consent (`sensitiveAgreed`) is asked separately and only when something is picked. The server refuses it without.
+- `sealSight()` empties it in everything that leaves for a visitor's screen, the sample's browser storage and the admin
+  list. Only `adminBooking.find` returns it, and the booking sheet keeps it folded until someone opens it.
+  `bookingRepository.setStatus` erases it on 진료 완료 and 취소.
+- The scene is three photos of the same size (`far` full, `middle` and `near` with a transparent background). The words
+  on the sign, monitor and book are text placed by `src/lib/sample-clinic/focus.json` (percent). Whenever a photo
+  changes, move the words with it and check 1440px and 390px.
+
+### Exams and their time
+
+- `exams` is one list in the order they are done; each treatment names the ones it needs in `examIds`. An exam with
+  `spots` is done only for those distances. What is left of `treatment.minutes` is the talk with the doctor, so the exams
+  may never add up to more than the booking (`clinicSchema` refuses it).
+- An exam with `dilates` brings the driving notice (`dilation`) wherever the order is shown. Never drop it.
+- `urgent` (sudden loss of sight or severe pain: call or go to an emergency room) stays under the chart and in the footer.
+
+### Medical advertising (의료법 제56조, 제57조)
+
+- Never write reviews, numbers of operations, before-and-after comparisons, discounts, promised results, "완치", "최고",
+  "유일", "부작용 없음" or comparisons with other clinics, even when asked. Say why in one sentence
+  and offer neutral wording.
+- `전문의`, degrees and memberships go in only when the owner confirms them. Each treatment
+  keeps its side effects in `caution`. The non-insured fee list (`fees`) stays reachable from the menu.
+- Before the site is published or advertised, ask the owner to check with the review body
+  (대한의사협회 의료광고심의위원회) whether it needs prior review. Put a number in `contact.reviewNumber`
+  only when they give one.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,14 +130,14 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
-<!-- /comwit:resource -->
-
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`; never hardcode data in pages. Connect the database only through the
+  `open-clinic` skill.
+- Every new query needs a matching index in `src/server/db/schema.ts`. Run
+  `pnpm drizzle-kit generate` after a schema change, summarize the SQL, and migrate only
+  after explicit approval (a request to connect through `open-clinic` is one).
+- Something new on a public screen needs a field in `src/lib/clinic/schema.ts`, the sample,
+  and an input in the admin, or it disappears when the site goes live.
 ---
 
 ## Tech Stack & Rules
@@ -64,6 +170,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` checks booking rules, simultaneous requests, the sample, the copy to a temporary
+  local database and admin access.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as
