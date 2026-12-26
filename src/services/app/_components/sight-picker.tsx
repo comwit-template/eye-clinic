@@ -44,7 +44,7 @@ export function SightPicker({ clinic, children }: { clinic: Clinic; /** 고르�
             const on = sight.spots.includes(spot)
             const { name, distance } = focus.spots[spot]
             return (
-              <Button key={spot} type="button" variant="plain" size="none" aria-pressed={on} onClick={() => pick(spot)} className={cn('min-h-20 flex-col items-start justify-center gap-1 px-4 py-3 text-left whitespace-normal focus-visible:z-raised md:min-h-28 md:flex-row md:items-center md:justify-start md:gap-5 md:px-10', on ? 'bg-white text-black' : 'hover:bg-white/10')}>
+              <Button key={spot} type="button" variant="plain" size="none" aria-pressed={on} onClick={() => pick(spot)} className={cn('min-h-20 flex-col items-start justify-center gap-1 px-4 py-3 text-left whitespace-normal focus-visible:z-raised md:min-h-28 md:flex-row md:items-center md:justify-start md:gap-4 md:px-6 lg:gap-5 lg:px-10', on ? 'bg-white text-black' : 'hover:bg-white/10')}>
                 <Ring on={on} className="max-md:size-4" />
                 <span className={cn('leading-tight font-bold tracking-[0.08em]', NAMES[index])}>{name} <span className="block text-label font-medium tracking-normal md:inline md:pl-1">{distance}</span></span>
               </Button>
