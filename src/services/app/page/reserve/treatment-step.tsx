@@ -12,9 +12,9 @@ export function TreatmentStep({ clinic, draft: { treatment: picked, go } }: { cl
   const count = useSight((state) => ({ count: state.sight.spots.length })).count
   return (
     <>
-      <h1 className={pageTitle}>어떤 일로 오시나요?</h1>
-      <p className="mt-3 text-body text-pretty text-soft-foreground">잘 모르겠으면 맨 앞을 골라 주세요. 만나서 함께 정해요.</p>
-      {count ? <p className="mt-2 text-label text-muted-foreground">고른 거리 {count}곳을 그대로 가지고 있어요.</p> : null}
+      <h1 className={pageTitle}>진료 선택</h1>
+      <p className="mt-3 text-body text-pretty text-soft-foreground">처음 방문하거나 어떤 진료가 맞을지 모르겠다면 첫 번째 진료 항목을 선택하세요.</p>
+      {count ? <p className="mt-2 text-label text-muted-foreground">선택한 거리 {count}곳은 예약 전에 변경할 수 있습니다.</p> : null}
       <ul className="mt-8 border-t-2 border-foreground md:mt-12">
         {clinic.treatments.map(({ id, name, summary, minutes }) => (
           <li key={id} className="border-b border-border">

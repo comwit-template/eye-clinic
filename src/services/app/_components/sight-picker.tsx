@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/lib/components/ui/button'
-import { SPOTS, type Clinic, type Spot } from '@/lib/clinic'
+import { SPOTS, type Clinic, type Spot, type Treatment } from '@/lib/clinic'
 import { cn } from '@/lib/utils'
 import { useSight } from '@/services/app/state/sight'
 import { ExamRuler } from './exam-ruler'
@@ -17,12 +17,12 @@ const NAMES = ['text-title-lg md:text-[1.75rem]', 'text-title-md md:text-[1.5rem
  * 어디가 흐린지 고르기. 고른 거리에 초점이 맞았다가 풀리고, 받게 될 검사가 눈금자에 나온다.
  * 시력을 재거나 병 이름을 짐작하지 않는다. 고른 것은 이 창에만 있다가 예약에 담긴다.
  */
-export function SightPicker({ clinic, children }: { clinic: Clinic; /** 고르는 자리 아래에 두는 것 */ children?: React.ReactNode }) {
+export function SightPicker({ clinic, treatment: selected, children }: { clinic: Clinic; treatment?: Treatment; /** 고르는 자리 아래에 두는 것 */ children?: React.ReactNode }) {
   const { focus } = clinic
   const { sight, actions } = useSight((state) => ({ sight: state.sight, actions: state.actions }))
   const [aim, setAim] = useState<Spot | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const treatment = clinic.treatments.find(({ id }) => id === focus.treatmentId)!
+  const treatment = selected ?? clinic.treatments.find(({ id }) => id === focus.treatmentId)!
   useEffect(() => () => clearTimeout(timer.current), [])
 
   function pick(spot: Spot) {
@@ -61,7 +61,7 @@ export function SightPicker({ clinic, children }: { clinic: Clinic; /** 고르�
           {children}
         </div>
         <section>
-          <h3 className="mb-5 text-title-lg font-bold">받게 될 검사</h3>
+          <h3 className="mb-5 text-title-lg font-bold">{treatment.name} 예상 검사 순서</h3>
           <ExamRuler clinic={clinic} treatment={treatment} spots={sight.spots} />
         </section>
       </div>

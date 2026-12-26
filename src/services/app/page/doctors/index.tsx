@@ -14,26 +14,26 @@ export default function Doctors() {
   const { clinic: info, doctors } = clinic.view.data
   return (
     <div className="pb-24 md:pb-40">
-      <ChartHead title="의료진" lines={['누구를 만날지 골라도 되고, 맡겨 두셔도 돼요.']} />
+      <ChartHead title="의료진" lines={['진료 항목과 요일별 시간을 확인하세요. 담당 지정은 선택 사항입니다.']} />
       <div className="border-t border-border">
         {doctors.map((doctor, index) => (
           <section key={doctor.id} id={doctor.slug} className="scroll-mt-13 border-b border-border md:scroll-mt-26 lg:scroll-mt-18">
-            <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
-              <Photo image={doctor.photo} alt={`${doctor.name} ${doctor.role}`} eager={index === 0} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] w-full md:border-r md:border-border" />
-              <div className="flex flex-col px-5 pt-7 pb-12 sm:px-10 md:py-14 lg:px-16 lg:py-20">
-                <p className="text-label text-muted-foreground">{doctor.role}</p>
+            <div className={cn('mx-auto grid max-w-[1440px]', doctor.photo && 'md:grid-cols-2')}>
+              {doctor.photo ? <Photo image={doctor.photo} alt={`${doctor.name} ${doctor.role}`} eager={index === 0} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] w-full md:border-r md:border-border" /> : null}
+              <div className={cn('flex flex-col px-5 py-8 sm:px-10 lg:px-16', doctor.photo && 'md:py-14 lg:py-20')}>
+                {doctor.role ? <p className="text-label text-muted-foreground">{doctor.role}</p> : null}
                 <h2 className="mt-1 text-[2.5rem] leading-tight font-extrabold tracking-[0.08em] lg:text-[4rem]">{doctor.name}</h2>
-                <p className="mt-5 text-title-lg font-bold text-pretty md:text-[1.5rem]">{doctor.line}</p>
-                <p className="mt-3 max-w-md text-body text-pretty text-soft-foreground">{doctor.intro}</p>
+                {doctor.line ? <p className="mt-5 text-title-lg font-bold text-pretty md:text-[1.5rem]">{doctor.line}</p> : null}
+                {doctor.intro ? <p className="mt-3 max-w-md text-body text-pretty text-soft-foreground">{doctor.intro}</p> : null}
                 {doctor.career.length ? (
                   <ul className="mt-8 border-t border-border text-label text-soft-foreground">
                     {doctor.career.map((line) => <li key={line} className="border-b border-border py-3">{line}</li>)}
                   </ul>
                 ) : null}
-                <ul aria-label="보는 진료" className="mt-8 flex flex-wrap gap-2.5 md:mt-auto md:pt-10">
+                <ul aria-label="진료 항목" className="mt-8 flex flex-wrap gap-2.5 md:mt-auto md:pt-10">
                   {info.treatments.filter(({ id }) => doctor.treatmentIds.includes(id)).map(({ id, name }) => <li key={id} className="border border-input px-3.5 py-2.5 text-label font-medium">{name}</li>)}
                 </ul>
-                <Button asChild className="mt-8 h-13 self-start px-8 text-body font-medium"><Link href={`/reserve?doctor=${doctor.slug}`}>{doctor.name} 예약</Link></Button>
+                <Button asChild className="mt-8 h-13 self-start px-8 text-body font-medium"><Link href={`/reserve?doctor=${doctor.slug}`}>{doctor.name} 진료 선택</Link></Button>
               </div>
             </div>
           </section>
@@ -56,7 +56,7 @@ function Timetable({ clinic, doctors }: { clinic: Clinic; doctors: Doctor[] }) {
         <table className="w-full min-w-[47rem] border-t-2 border-foreground text-body tabular-nums">
           <thead>
             <tr className="border-b border-border text-label text-muted-foreground">
-              <th scope="col" className="sticky left-0 z-raised w-24 bg-background py-3 text-left font-normal">이름</th>
+              <th scope="col" className="sticky left-0 z-raised w-24 bg-background py-3 text-left font-normal">담당</th>
               {week.map((day) => <th key={day} scope="col" className="py-3 text-left font-normal">{WEEKDAYS[weekday(day)]}</th>)}
             </tr>
           </thead>

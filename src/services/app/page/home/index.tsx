@@ -4,7 +4,7 @@ import { useClinic } from '@/services/app/state/clinic'
 import { Chart } from './chart'
 import { DoctorRow } from './doctor-row'
 import { FocusSection } from './focus-section'
-import { NearDays } from './near-days'
+import { ClinicHours } from './near-days'
 import { RoomRow } from './room-row'
 
 export default function Home() {
@@ -16,8 +16,8 @@ export default function Home() {
       <Chart clinic={info} doctors={doctors} />
       <FocusSection clinic={info} />
       <RoomRow rooms={info.rooms} />
-      <DoctorRow doctors={doctors} />
-      <NearDays clinic={info} doctors={doctors} />
+      <DoctorRow doctors={doctors.filter((doctor) => doctor.photo || doctor.line || doctor.intro || doctor.role || doctor.career.length)} />
+      <ClinicHours clinic={info} />
     </>
   )
 }

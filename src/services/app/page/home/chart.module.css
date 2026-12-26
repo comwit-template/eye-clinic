@@ -139,8 +139,14 @@
   white-space: nowrap;
 }
 .note.always {
-  margin-top: 0.125rem;
+  margin-top: 0.25rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.hint {
+  display: none;
 }
 .print {
   padding-top: calc(var(--u) * 1.4);
@@ -267,34 +273,8 @@
   .row[data-row='0'] .number {
     top: 0;
   }
-  .note.always,
-  .note:not(.always) {
-    position: absolute;
-    top: 50%;
-    left: -2.25rem;
-    width: auto;
-    max-width: 13rem;
-    height: auto;
-    margin: 0;
-    clip-path: none;
-    font-size: 0.9375rem;
-    opacity: 0;
-    text-align: left;
-    white-space: normal;
-    translate: -0.5rem -50%;
-    transition:
-      opacity 0.3s,
-      translate 0.3s;
-  }
-  .row[data-row='0'] .note {
-    top: 40.5%;
-    display: none;
-  }
-  .clear .note,
-  .note.always,
-  .row[data-sharp='true'] .note {
-    opacity: 1;
-    translate: 0 -50%;
+  .note.always {
+    font-size: 1.125rem;
   }
   .print {
     font-size: 1.75rem;
@@ -304,8 +284,44 @@
   }
 }
 @media (min-width: 1024px) {
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(22rem, 32vw, 36rem);
+  }
+  .foot {
+    grid-column: 1 / -1;
+  }
   .board {
     --around: 7.75rem;
+    padding-inline: 3rem;
+  }
+  .word {
+    font-size: min(max(var(--size), var(--least)), calc(51vw / (var(--length) * 1.15)));
+  }
+  .number {
+    right: -1.8rem;
+  }
+  /* 메뉴 설명은 큰 글자와 겹치지 않도록 영문 로고 자리에 표시한다. */
+  .board:has(.link:is(:hover, :focus-visible)) .print {
+    visibility: hidden;
+  }
+  .board:has(.link:is(:hover, :focus-visible)) .hint {
+    position: absolute;
+    inset-inline: 2rem;
+    bottom: calc(var(--u) * 3);
+    display: block;
+    background: var(--canvas);
+    padding: 0.25rem;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .note.always {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

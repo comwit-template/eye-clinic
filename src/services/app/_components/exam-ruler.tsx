@@ -19,13 +19,13 @@ export function ExamRuler({ clinic, treatment, spots, className }: { clinic: Cli
               {from}분
             </span>
             <span className="py-3.5">
-              <span className="block text-title-md font-bold">{exam?.name ?? '의료진과 이야기하기'}</span>
-              <span className="mt-0.5 block text-label leading-normal text-pretty text-soft-foreground">{exam?.text ?? '본 것을 함께 보며 다음을 정해요.'}</span>
+              <span className="block text-title-md font-bold">{exam?.name ?? '진료 상담'}</span>
+              <span className="mt-0.5 block text-label leading-normal text-pretty text-soft-foreground">{exam?.text ?? '검사 결과를 확인하고 다음 진료 계획을 상의합니다.'}</span>
             </span>
             <span className={cn('pt-3.5 text-body', figure)}>{minutes}분</span>
           </li>
         ))}
-        <li className={cn('flex justify-between pt-3 text-title-md font-bold', figure)}><span className="font-sans">모두</span><span>{total}분쯤</span></li>
+        <li className={cn('flex justify-between pt-3 text-title-md font-bold', figure)}><span className="font-sans">예상 소요 시간</span><span>약 {total}분</span></li>
       </ol>
       {dilates ? <p className="mt-5 border-l-[3px] border-foreground pl-4 text-body font-semibold text-pretty">{clinic.dilation}</p> : null}
     </div>

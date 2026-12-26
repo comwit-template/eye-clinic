@@ -1,47 +1,48 @@
 'use client'
 
 import Link from 'next/link'
-import { clockLabel, dayLabel, shortDay, WEEKDAYS, weekday } from '@/lib/booking'
+import { clock, dayLabel } from '@/lib/booking'
 import { Skeleton } from '@/lib/components/ui/skeleton'
-import { nextVisits, type Clinic, type Doctor } from '@/lib/clinic'
+import type { Clinic, NextVisit, Treatment } from '@/lib/clinic'
 import { focusRing } from '@/lib/interaction'
 import { cn } from '@/lib/utils'
-import { container, figure, HoursTable, sectionTitle, textLink, useVisits } from '@/services/app/_components'
+import { container, figure, HoursTable, sectionTitle, textLink } from '@/services/app/_components'
 
-/** 첫 번째 진료(처음 오시는 분)를 받을 수 있는 가까운 세 날과 진료 시간 */
-export function NearDays({ clinic, doctors }: { clinic: Clinic; doctors: Doctor[] }) {
-  const { calendar, failed } = useVisits()
-  const [first] = clinic.treatments
-  const next = calendar ? nextVisits(clinic, doctors, calendar, first) : null
+export function NearDays({ first, next, failed }: { first: Treatment; next: NextVisit[] | null; failed: string | null }) {
   return (
-    <section className={cn(container, 'pt-24 pb-24 md:pt-40 md:pb-40')}>
-      <h2 className={sectionTitle}>가장 가까운 날</h2>
+    <section className="flex flex-col justify-center bg-background px-5 py-10 sm:px-10 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-border lg:px-[3vw]">
+      <h2 className="text-[1.75rem] leading-tight font-bold xl:text-[2.25rem]">{first.name} 예약</h2>
+      <p className="mt-3 text-body text-pretty text-soft-foreground">검사와 진료까지 약 {first.minutes}분</p>
       {failed || next?.length === 0 ? (
-        <p className="mt-6 text-body text-pretty">{failed ?? '지금은 비어 있는 날이 없어요.'} 전화로 물어봐 주세요. <a href={`tel:${clinic.contact.phone}`} className="tabular-nums underline underline-offset-4">{clinic.contact.phone}</a></p>
+        <p className="mt-6 text-body">{failed ?? '현재 예약 가능한 날짜가 없습니다.'}</p>
       ) : (
-        <ul className="mt-8 grid border-y-2 border-foreground md:mt-12 md:grid-cols-3">
+        <ul className="mt-8 border-y-2 border-foreground" aria-label="날짜별 첫 예약 시간">
           {(next ?? [null, null, null]).map((item, index) => (
-            <li key={item?.day ?? index} className="border-border max-md:not-first:border-t md:not-first:border-l">
+            <li key={item?.day ?? index} className="border-border not-first:border-t">
               {item ? (
                 <Link
                   href={`/reserve?treatment=${first.id}&day=${item.day}`}
-                  aria-label={`${dayLabel(item.day)} ${clockLabel(item.time.start)}부터 예약하기`}
-                  className={cn('flex items-baseline justify-between gap-4 px-1 py-5 transition-colors hover:bg-primary hover:text-primary-foreground md:block md:px-8 md:py-9', focusRing)}
+                  aria-label={`${dayLabel(item.day)} ${clock(item.time.start)}부터 예약 시간 보기`}
+                  className={cn('flex flex-wrap items-baseline justify-between gap-2 py-5 transition-colors hover:bg-primary hover:text-primary-foreground xl:py-7', focusRing)}
                 >
-                  <span className={cn('text-[2.5rem] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap md:block md:text-[clamp(3rem,5.6vw,5rem)]', figure)}>{shortDay(item.day)}</span>
-                  <span className="text-right text-body md:mt-7 md:flex md:justify-between">
-                    <span className="mr-3 md:mr-0">{WEEKDAYS[weekday(item.day)]}요일</span>
-                    <span className="tabular-nums">{clockLabel(item.time.start)}부터</span>
-                  </span>
+                  <span className="text-title-md font-semibold">{dayLabel(item.day)}</span>
+                  <span className={cn('text-[1.5rem] leading-none font-semibold xl:text-[2rem]', figure)}>{clock(item.time.start)}<span className="ml-1 font-sans text-label font-normal">부터</span></span>
                 </Link>
-              ) : (
-                <div aria-hidden="true" className="px-5 py-5 md:px-8 md:py-9"><Skeleton className="h-10 w-full md:h-30" /></div>
-              )}
+              ) : <Skeleton className="my-5 h-7 w-full xl:my-7 xl:h-8" />}
             </li>
           ))}
         </ul>
       )}
-      <div className="mt-16 grid gap-10 md:mt-24 md:grid-cols-2 md:gap-16">
+      <Link href={`/reserve?treatment=${first.id}`} className={cn(textLink, 'mt-5 self-start')}>전체 예약 시간 보기</Link>
+      <Link href={`/treatments#${first.id}`} className={cn(textLink, 'self-start')}>{first.name} 검사와 주의사항</Link>
+    </section>
+  )
+}
+
+export function ClinicHours({ clinic }: { clinic: Clinic }) {
+  return (
+    <section className={cn(container, 'py-24 md:py-40')}>
+      <div className="grid gap-10 md:grid-cols-2 md:gap-16">
         <div>
           <h2 className={sectionTitle}>진료 시간</h2>
           <p className="mt-5 text-body text-pretty">{clinic.location.address}</p>

@@ -15,7 +15,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   if (!clinic.view.data)
     return (
       <main className="grid min-h-dvh place-items-center px-6 text-center">
-        <h1 className="text-title-lg font-bold">아직 안과 정보를 넣지 않았어요.</h1>
+        <h1 className="text-title-lg font-bold">현재 진료 정보를 확인할 수 없습니다.</h1>
       </main>
     )
   return (

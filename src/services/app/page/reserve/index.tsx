@@ -44,7 +44,7 @@ function ReserveSteps({ view }: { view: ClinicView }) {
       name: person.name.trim() ? undefined : '이름을 적어 주세요.',
       phone: phone.success ? undefined : '전화번호를 확인해 주세요.',
       answers: 'error' in read ? read.error : undefined,
-      agreed: person.agreed ? undefined : '동의해야 신청할 수 있어요.',
+      agreed: person.agreed ? undefined : '신청하려면 동의가 필요합니다.',
     }
     setErrors(found)
     const first = (['name', 'phone', 'answers', 'agreed'] as const).find((key) => found[key])
@@ -55,7 +55,7 @@ function ReserveSteps({ view }: { view: ClinicView }) {
   /** 고른 거리가 있으면 동의를 받아야 다음으로 간다. */
   function checkSight(): boolean {
     const good = !sight || sightAgreed
-    setSightError(good ? undefined : '동의하거나 고른 거리를 비워 주세요.')
+    setSightError(good ? undefined : '동의하거나 선택을 지우고 건너뛰세요.')
     if (!good) document.getElementById('sight-agreed')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     return good
   }
@@ -95,6 +95,7 @@ function ReserveSteps({ view }: { view: ClinicView }) {
           {step === 'sight' ? (
             <SightStep
               clinic={view.clinic}
+              treatment={treatment}
               picked={sight !== null}
               agreed={sightAgreed}
               error={sightError}

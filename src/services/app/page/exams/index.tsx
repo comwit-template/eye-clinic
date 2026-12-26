@@ -15,7 +15,7 @@ export default function Exams() {
   const { exams, rooms, guides } = clinic.view.data.clinic
   return (
     <div className="pb-24 md:pb-40">
-      <ChartHead title="검사" lines={['문을 열고 나갈 때까지 얼마나 걸리는지 보세요.', '의료진이 보고 검사를 빼거나 더할 수 있어요. 더할 때는 먼저 여쭤봐요.']} />
+      <ChartHead title="검사" lines={['진료별 검사 순서와 예상 소요 시간입니다.', '진료에 따라 검사 항목이 달라질 수 있습니다. 추가 검사 전에는 먼저 동의를 구합니다.']} />
       <Order clinic={clinic.view.data.clinic as Clinic} />
       <Machines exams={exams.filter(({ image }) => image) as Exam[]} />
       <section className={cn(container, 'space-y-14 pt-24 md:space-y-28 md:pt-40')}>
@@ -69,22 +69,22 @@ function Order({ clinic }: { clinic: Clinic }) {
             )
           })}
         </ul>
-        <Button asChild className="mt-8 h-14 w-full px-8 text-title-md max-lg:hidden"><Link href={`/reserve?treatment=${treatment.id}`}>{treatment.name} 예약</Link></Button>
+        <Button asChild className="mt-8 h-14 w-full px-8 text-title-md max-lg:hidden"><Link href={`/reserve?treatment=${treatment.id}`}>{treatment.name} 예약 시간 보기</Link></Button>
       </div>
       <div aria-live="polite">
         <ExamRuler clinic={clinic} treatment={treatment} />
-        <Button asChild className="mt-8 h-14 w-full px-8 text-title-md lg:hidden"><Link href={`/reserve?treatment=${treatment.id}`}>{treatment.name} 예약</Link></Button>
+        <Button asChild className="mt-8 h-14 w-full px-8 text-title-md lg:hidden"><Link href={`/reserve?treatment=${treatment.id}`}>{treatment.name} 예약 시간 보기</Link></Button>
       </div>
     </section>
   )
 }
 
-/** 만나게 될 기계. 휴대폰에서는 두 칸, 넓은 화면에서는 네 칸 */
+/** 검사 장비와 방법. 휴대폰에서는 두 칸, 넓은 화면에서는 네 칸 */
 function Machines({ exams }: { exams: Exam[] }) {
   if (!exams.length) return null
   return (
     <section className={cn(container, 'pt-24 md:pt-40')}>
-      <h2 className={sectionTitle}>만나게 될 기계</h2>
+      <h2 className={sectionTitle}>검사 장비와 방법</h2>
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 md:mt-10 md:gap-x-6 lg:grid-cols-4">
         {exams.map(({ id, name, text, image }) => (
           <li key={id}>
