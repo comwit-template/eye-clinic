@@ -18,11 +18,11 @@ export default function Doctors() {
       <div className="border-t border-border">
         {doctors.map((doctor, index) => (
           <section key={doctor.id} id={doctor.slug} className="scroll-mt-13 border-b border-border md:scroll-mt-26 lg:scroll-mt-18">
-            <div className={cn('mx-auto grid max-w-[1440px]', hasDoctorPhotoSlot(doctor) && 'md:grid-cols-2')}>
-              <DoctorPhoto doctor={doctor} eager={index === 0} sizes="(min-width: 768px) 50vw, 100vw" className="md:border-r md:border-border" />
-              <div className={cn('flex flex-col px-5 py-8 sm:px-10 lg:px-16', hasDoctorPhotoSlot(doctor) && 'md:py-14 lg:py-20', !doctor.photo && 'md:self-center')}>
+            <div className={cn('mx-auto grid max-w-[1440px]', hasDoctorPhotoSlot(doctor) && 'max-md:grid-cols-[clamp(112px,32vw,160px)_minmax(0,1fr)] max-md:gap-4 max-md:p-5 md:grid-cols-2')}>
+              <DoctorPhoto doctor={doctor} eager={index === 0} sizes="(min-width: 768px) 50vw, clamp(112px, 32vw, 160px)" className="md:border-r md:border-border" />
+              <div className={cn('flex flex-col px-5 py-8 sm:px-10 lg:px-16', hasDoctorPhotoSlot(doctor) && 'max-md:p-0 md:py-14 lg:py-20', !doctor.photo && 'md:self-center')}>
                 {doctor.role ? <p className="text-label text-muted-foreground">{doctor.role}</p> : null}
-                <h2 className="mt-1 text-[2.5rem] leading-tight font-extrabold tracking-[0.08em] lg:text-[4rem]">{doctor.name}</h2>
+                <h2 className="mt-1 text-[1.625rem] leading-tight font-extrabold tracking-[0.08em] md:text-[2.5rem] lg:text-[4rem]">{doctor.name}</h2>
                 {doctor.line ? <p className="mt-5 text-title-lg font-bold text-pretty md:text-[1.5rem]">{doctor.line}</p> : null}
                 {doctor.intro ? <p className="mt-3 max-w-md text-body text-pretty text-soft-foreground">{doctor.intro}</p> : null}
                 {doctor.career.length ? (
@@ -30,10 +30,10 @@ export default function Doctors() {
                     {doctor.career.map((line) => <li key={line} className="border-b border-border py-3">{line}</li>)}
                   </ul>
                 ) : null}
-                <ul aria-label="진료 항목" className="mt-8 flex flex-wrap gap-2.5 md:mt-auto md:pt-10">
-                  {info.treatments.filter(({ id }) => doctor.treatmentIds.includes(id)).map(({ id, name }) => <li key={id} className="border border-input px-3.5 py-2.5 text-label font-medium">{name}</li>)}
+                <ul aria-label="진료 항목" className="mt-3 flex flex-wrap gap-1.5 md:mt-auto md:gap-2.5 md:pt-10">
+                  {info.treatments.filter(({ id }) => doctor.treatmentIds.includes(id)).map(({ id, name }) => <li key={id} className="border border-input px-2 py-1 text-label font-medium md:px-3.5 md:py-2.5">{name}</li>)}
                 </ul>
-                <Button asChild className="mt-8 h-13 self-start px-8 text-body font-medium"><Link href={`/reserve?doctor=${doctor.slug}`}>{doctor.name} 진료 선택</Link></Button>
+                <Button asChild className="mt-4 self-start px-3 text-body font-medium max-md:min-h-12 max-md:max-w-full max-md:py-2 max-md:whitespace-normal md:mt-8 md:h-13 md:px-8"><Link href={`/reserve?doctor=${doctor.slug}`}>{doctor.name} 진료 선택</Link></Button>
               </div>
             </div>
           </section>
