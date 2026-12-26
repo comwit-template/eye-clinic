@@ -1,5 +1,6 @@
 'use client'
 
+import { hasDoctorPhotoSlot } from '@/services/app/_components'
 import { useClinic } from '@/services/app/state/clinic'
 import { Chart } from './chart'
 import { DoctorRow } from './doctor-row'
@@ -16,7 +17,7 @@ export default function Home() {
       <Chart clinic={info} doctors={doctors} />
       <FocusSection clinic={info} />
       <RoomRow rooms={info.rooms} />
-      <DoctorRow doctors={doctors.filter((doctor) => doctor.photo || doctor.line || doctor.intro || doctor.role || doctor.career.length)} />
+      <DoctorRow doctors={doctors.filter((doctor) => hasDoctorPhotoSlot(doctor) || doctor.line || doctor.intro || doctor.role || doctor.career.length)} />
       <ClinicHours clinic={info} />
     </>
   )

@@ -338,6 +338,15 @@ describe('관리자', () => {
     await adminDoctor.save(id, rest)
     await expect(close()).resolves.toBeUndefined()
   })
+  it('관리자가 등록하거나 지운 의료진 사진을 진료실별로 반영한다', async () => {
+    const { id, ...input } = (await adminDoctor.findAll())[0]
+    const photo = { url: BASE + '/portrait.webp', width: 800, height: 1000 }
+    for (const value of [photo, null]) {
+      await adminDoctor.save(id, { ...input, photo: value })
+      const updated = (await clinic.find()).doctors.find((doctor) => doctor.id === id)
+      expect(updated?.photo).toEqual(value)
+    }
+  })
   it('의료진을 더하고 차례를 바꾸고 숨긴다. 올린 사진만 쓴다', async () => {
     const list = await adminDoctor.findAll()
     const { id, ...na } = list.find(({ name }) => name === '나선생')!

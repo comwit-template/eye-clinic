@@ -5,7 +5,7 @@ import { clock, WEEKDAYS, weekday, workSpans, type Day } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import { weekRates, type Clinic, type Doctor } from '@/lib/clinic'
 import { cn } from '@/lib/utils'
-import { ChartHead, container, Photo, sectionTitle } from '@/services/app/_components'
+import { ChartHead, container, DoctorPhoto, hasDoctorPhotoSlot, sectionTitle } from '@/services/app/_components'
 import { useClinic } from '@/services/app/state/clinic'
 
 export default function Doctors() {
@@ -18,9 +18,9 @@ export default function Doctors() {
       <div className="border-t border-border">
         {doctors.map((doctor, index) => (
           <section key={doctor.id} id={doctor.slug} className="scroll-mt-13 border-b border-border md:scroll-mt-26 lg:scroll-mt-18">
-            <div className={cn('mx-auto grid max-w-[1440px]', doctor.photo && 'md:grid-cols-2')}>
-              {doctor.photo ? <Photo image={doctor.photo} alt={`${doctor.name} ${doctor.role}`} eager={index === 0} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] w-full md:border-r md:border-border" /> : null}
-              <div className={cn('flex flex-col px-5 py-8 sm:px-10 lg:px-16', doctor.photo && 'md:py-14 lg:py-20')}>
+            <div className={cn('mx-auto grid max-w-[1440px]', hasDoctorPhotoSlot(doctor) && 'md:grid-cols-2')}>
+              <DoctorPhoto doctor={doctor} eager={index === 0} sizes="(min-width: 768px) 50vw, 100vw" className="md:border-r md:border-border" />
+              <div className={cn('flex flex-col px-5 py-8 sm:px-10 lg:px-16', hasDoctorPhotoSlot(doctor) && 'md:py-14 lg:py-20', !doctor.photo && 'md:self-center')}>
                 {doctor.role ? <p className="text-label text-muted-foreground">{doctor.role}</p> : null}
                 <h2 className="mt-1 text-[2.5rem] leading-tight font-extrabold tracking-[0.08em] lg:text-[4rem]">{doctor.name}</h2>
                 {doctor.line ? <p className="mt-5 text-title-lg font-bold text-pretty md:text-[1.5rem]">{doctor.line}</p> : null}

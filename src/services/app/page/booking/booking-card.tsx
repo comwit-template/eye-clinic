@@ -6,7 +6,7 @@ import { clockLabel, dayLabel } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import type { Booking, Clinic, Doctor } from '@/lib/clinic'
 import { cn } from '@/lib/utils'
-import { container, Duo, pageTitle, Photo } from '@/services/app/_components'
+import { container, DoctorPhoto, Duo, pageTitle } from '@/services/app/_components'
 import { useBooking } from '@/services/app/state/booking'
 
 const HEADS: Record<Booking['status'], { title: string; text: string }> = {
@@ -58,7 +58,7 @@ export function BookingCard({ booking: item, clinic, doctor }: { booking: Bookin
         {item.status === 'confirmed' ? <p className="mt-4 text-label text-muted-foreground">예약 시간을 바꾸거나 취소하려면 <a href={`tel:${clinic.contact.phone}`} className="tabular-nums underline underline-offset-4">{clinic.contact.phone}</a>로 전화해 주세요.</p> : null}
       </div>
       <aside className="self-start">
-        {doctor?.photo ? <Photo image={doctor.photo} alt={`${doctor.name} ${doctor.role}`} sizes="(min-width: 1024px) 384px, 100vw" className="aspect-[4/5] w-full" /> : null}
+        {doctor ? <DoctorPhoto doctor={doctor} sizes="(min-width: 1024px) 384px, 100vw" /> : null}
         <h2 className="mt-7 text-title-lg font-bold">오시기 전에</h2>
         <dl className="mt-3 border-t-2 border-foreground">
           {clinic.guides.map(({ title, text }) => (

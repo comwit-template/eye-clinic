@@ -5,7 +5,7 @@ import { Button } from '@/lib/components/ui/button'
 import { Skeleton } from '@/lib/components/ui/skeleton'
 import { DAY_NOTE, groupTimes, type VisitTime } from '@/lib/clinic'
 import { cn } from '@/lib/utils'
-import { Duo, pageTitle, Photo, VisitCalendar } from '@/services/app/_components'
+import { DoctorPhoto, Duo, hasDoctorPhotoSlot, pageTitle, VisitCalendar } from '@/services/app/_components'
 import type { Draft } from './use-draft'
 
 export function TimeStep({ draft }: { draft: Draft }) {
@@ -27,9 +27,9 @@ export function TimeStep({ draft }: { draft: Draft }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => go({ doctor: item?.slug ?? null, at: null })}
-                className={cn('flex h-16 shrink-0 items-center gap-3 rounded-control border pr-5 text-left', on ? 'border-foreground bg-primary text-primary-foreground' : 'border-input hover:border-input', !item?.photo && 'pl-5')}
+                className={cn('flex h-16 shrink-0 items-center gap-3 rounded-control border pr-5 text-left', on ? 'border-foreground bg-primary text-primary-foreground' : 'border-input hover:border-input', (!item || !hasDoctorPhotoSlot(item)) && 'pl-5')}
               >
-                {item?.photo ? <Photo image={item.photo} alt="" sizes="64px" className="h-full w-13 object-[50%_20%]" /> : null}
+                {item ? <DoctorPhoto doctor={item} compact sizes="64px" /> : null}
                 <span>
                   <span className="block text-body font-medium">{item?.name ?? '담당 지정 안 함'}</span>
                   <span className="block text-caption font-normal opacity-80">{item?.role ?? '전체 예약 시간'}</span>
